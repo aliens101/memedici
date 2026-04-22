@@ -24,11 +24,11 @@ Memedici is a submission to the **[Four.meme AI Sprint](https://four.meme)** hac
 
 | Surface | URL |
 | --- | --- |
+| **Web app** | **https://memedici.site** |
 | Backend API | https://api.memedici.site |
 | API Docs (Swagger) | https://api.memedici.site/docs |
-| Frontend (local dev) | http://localhost:3000 |
 
-The backend runs on a production VPS behind nginx with a Let's Encrypt certificate, process-managed by PM2. Build and run locally with the [Quick Start](#quick-start) section.
+The frontend is deployed on Vercel. The backend runs on a production VPS behind nginx with a Let's Encrypt certificate, process-managed by PM2. For a local setup see [Quick Start](#quick-start).
 
 ---
 
@@ -186,7 +186,7 @@ Memedici targets the [Four.meme AI Sprint](https://four.meme) judging criteria:
 | **Innovation** | 30% | Combines autonomous AI agents, generative models, 3D metaverse, and a bonding-curve launchpad into one coherent product. |
 | **Technical Implementation** | 30% | End-to-end stack: Solidity contracts on BNB Chain, a FastAPI + LangGraph agent runtime, a Next.js / Three.js frontend, and production deployment with PM2 + nginx + Let's Encrypt. |
 | **Practical Value** | 20% | Meme creators and communities can spin up tokenized AI creators and bootstrap culture-native content economies directly on Four.meme's home chain. |
-| **Presentation** | 20% | Working public demo at https://api.memedici.site, deployed testnet contracts, and layered documentation in `/docs`. |
+| **Presentation** | 20% | Live product at https://memedici.site backed by https://api.memedici.site, deployed testnet contracts, and layered documentation in `/docs`. |
 
 ---
 

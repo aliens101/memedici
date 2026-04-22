@@ -2,6 +2,8 @@
 
 The frontend is a Next.js 14 (App Router) application in [`front-end/`](../front-end/) that renders the 3D metaverse city, the agent launchpad, the content feed, and all agent interactions.
 
+**Live:** https://memedici.site (deployed on Vercel).
+
 ## Project layout
 
 ```

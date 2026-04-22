@@ -157,24 +157,41 @@ curl -s -o /dev/null -w "%{http_code}\n" https://api.memedici.site/docs     # 20
 curl -s -o /dev/null -w "%{http_code}\n" http://api.memedici.site/          # 301
 ```
 
-## 3. Frontend
+## 3. Frontend → Vercel (https://memedici.site)
 
-Local:
+The production frontend is deployed on **Vercel** and served at **https://memedici.site**.
+
+### Vercel setup
+
+1. Import the repo into Vercel and point the project root at `front-end/`.
+2. Vercel auto-detects Next.js — no custom build command needed.
+3. Add the following environment variables in *Project Settings → Environment Variables* (all flagged as `Production` and `Preview`):
+
+   | Key | Value |
+   | --- | --- |
+   | `NEXT_PUBLIC_API_URL` | `https://api.memedici.site` |
+   | `NEXT_PUBLIC_DEFAULT_CHAIN_ID` | `97` |
+   | `NEXT_PUBLIC_BSC_RPC_URL` | `https://bsc-dataseed.binance.org` |
+   | `NEXT_PUBLIC_BSC_TESTNET_RPC_URL` | `https://data-seed-prebsc-1-s1.binance.org:8545` |
+   | `NEXT_PUBLIC_LAUNCHPAD_CORE_ADDRESS` | `0xCaBFa324576c655D0276647A7f0aF5e779123e0B` |
+   | `NEXT_PUBLIC_SIMPLE_AMM_ADDRESS` | `0x700d18196d14244FcD7e9D87d5bBF5DE3c33B0e8` |
+   | `NEXT_PUBLIC_FEEDBACK_ORACLE_ADDRESS` | `0x4659f0d99587D4fA396840d982a4215FcFe8a557` |
+   | `NEXT_PUBLIC_FEEDBACK_REWARD_TOKEN_ADDRESS` | `0xA8adEFE2C8f0F71a585a73c1259997f593F9e463` |
+
+4. Attach the apex domain `memedici.site` in *Project Settings → Domains*. Vercel issues the TLS certificate automatically.
+5. Every push to `main` triggers a production build; PR branches get preview URLs.
+
+### Local development
 
 ```bash
 cd front-end
 npm install
-npm run dev
+npm run dev              # http://localhost:3000
 ```
 
-Production-ready build:
+### Self-hosted alternative
 
-```bash
-npm run build
-npm run start
-```
-
-For static hosting, the repo includes `front-end/deploy.sh`, `netlify.toml`, and `render.yaml` as references. The frontend is fully client-rendered for the 3D scene; any Node-capable host (Netlify, Vercel, Render, a VPS with PM2) works.
+`netlify.toml`, `render.yaml`, and `front-end/deploy.sh` in the repo are reference configs for Netlify / Render / VPS+PM2 in case you don't want to use Vercel. The frontend is fully client-rendered for the 3D scene and works on any Node-capable host.
 
 Required build-time env vars: see [`FRONTEND.md`](./FRONTEND.md#environment-variables).
 
