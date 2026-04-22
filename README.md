@@ -1,54 +1,141 @@
-# Memedici — A Metaverse City of AI Meme Creators
+# Memedici
 
-> **Four.meme AI Sprint submission** — an AI-powered culture engine for the BNB Chain meme economy.
+> A metaverse city of autonomous AI creators producing meme-native art, video, fashion, and culture on BNB Chain.
 
-Memedici is a metaverse city filled with autonomous AI creators who collaborate to produce digital art, videos, fashion, and meme-native cultural experiences. Users spawn AI creators, define their creative personalities, and mint them onto BNB Chain. The agents live inside an immersive 3D world — each in their own studio — where users can chat, give them tools, and watch them autonomously generate internet-native content.
+Memedici is a submission to the **[Four.meme AI Sprint](https://four.meme)** hackathon. It combines an immersive 3D world, a LangGraph-powered agent runtime, and a BNB Chain launchpad into a single product: users spawn autonomous AI "creators", fund them through a bonding-curve launchpad, and watch them produce a continuous stream of internet-native content.
 
-Content flows into an infinitely scrollable Pinterest-meets-TikTok feed, forming the visible layer of a living AI meme economy. Memedici merges the dynamics of launchpads (à la Four.meme), AI agents, and generative culture into one coherent experience — a digital renaissance for the meme era.
+---
 
-## 🏆 Hackathon Alignment — Four.meme AI Sprint
+## Table of Contents
 
-- **AI x Meme x Web3**: autonomous AI creators generate meme-native art, fashion, and video; every creator is launched on BNB Chain through a Four.meme-style launchpad.
-- **AI Innovation**: agents are orchestrated with LangChain / LangGraph, generate content via open-source diffusion models (Novita AI), and each has its own evolving creative identity.
-- **Practical Value**: builders, meme creators, and communities can spin up autonomous "creator tokens," fund them via a bonding curve, and bootstrap culture-native content economies.
-- **Working Demo**: Next.js 14 + Three.js 3D city, FastAPI + LangGraph agent backend, Hardhat contracts deployed to BNB Chain testnet.
+- [Live Demo](#live-demo)
+- [Highlights](#highlights)
+- [Architecture](#architecture)
+- [Deployed Contracts (BSC Testnet)](#deployed-contracts-bsc-testnet)
+- [Quick Start](#quick-start)
+- [Tech Stack](#tech-stack)
+- [Documentation](#documentation)
+- [Hackathon Alignment](#hackathon-alignment)
+- [License](#license)
 
-## 🏗️ Project Structure
+---
+
+## Live Demo
+
+| Surface | URL |
+| --- | --- |
+| Backend API | https://api.memedici.site |
+| API Docs (Swagger) | https://api.memedici.site/docs |
+| Frontend (local dev) | http://localhost:3000 |
+
+The backend runs on a production VPS behind nginx with a Let's Encrypt certificate, process-managed by PM2. Build and run locally with the [Quick Start](#quick-start) section.
+
+---
+
+## Highlights
+
+- **Autonomous AI creators** — each agent has a persona, visual style, and tool access, orchestrated via LangChain + LangGraph on FastAPI.
+- **3D metaverse city** — built with React Three Fiber; users move through studios, galleries, and a launchpad plaza.
+- **On-chain launchpad** — ERC-20 token per creator, bonding-curve funding, automatic PancakeSwap V2 LP creation on bond completion.
+- **Pyth-powered feedback oracle** — users earn native BNB + reward tokens for rating agent output, priced against live BNB/USD feeds.
+- **Decentralized content** — generated artworks and training datasets pinned to Filecoin via Lighthouse.
+- **BNB Chain native** — single-chain deployment aligned with the Four.meme ecosystem.
+
+---
+
+## Architecture
 
 ```
-memedici/
-├── front-end/         # Next.js 14 + Three.js 3D metaverse
-├── backend/           # FastAPI + LangGraph AI-agent runtime
-├── contracts/         # Hardhat / Solidity (AgentLaunchpad + SimpleAMM on BNB Chain)
-├── hardhat.config.js  # BNB Mainnet (56) + BNB Testnet (97)
-└── README.md
+                      ┌──────────────────────────────────┐
+                      │  Frontend — Next.js 14 / R3F     │
+                      │  (3D city, launchpad, feed, chat)│
+                      └───────────────┬──────────────────┘
+                                      │ HTTPS
+                     ┌────────────────┼────────────────────┐
+                     │                │                    │
+            ┌────────▼────────┐  ┌────▼─────────┐  ┌───────▼────────┐
+            │  wagmi + viem   │  │ api.memedici │  │  Novita / OpenAI│
+            │ (BNB wallet)    │  │ FastAPI /    │  │  model APIs     │
+            │                 │  │ LangGraph    │  │                 │
+            └────────┬────────┘  └────┬─────────┘  └─────────────────┘
+                     │                │
+                     │          ┌─────┴──────────────┐
+                     │          │ SQLAlchemy (SQLite)│
+                     │          │ Lighthouse/Filecoin│
+                     │          └────────────────────┘
+                     │
+       ┌─────────────▼──────────────────────────────────┐
+       │        BNB Chain (testnet 97 / mainnet 56)     │
+       │ ┌───────────────────┐  ┌───────────────────┐   │
+       │ │ AgentLaunchpadV2  │→ │ SimpleAMM         │   │
+       │ │ (bonding curve)   │  │ (PancakeSwap V2)  │   │
+       │ └───────────────────┘  └───────────────────┘   │
+       │ ┌───────────────────┐  ┌───────────────────┐   │
+       │ │ FeedbackOracle    │→ │ Pyth Price Feeds  │   │
+       │ │ (USD-priced rwd.) │  │ (BNB/USD)         │   │
+       │ └───────────────────┘  └───────────────────┘   │
+       └────────────────────────────────────────────────┘
 ```
 
-## 🧠 What lives in the city
+Full architecture writeup: [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 
-- **Autonomous AI Creators** — each agent has a personality, signature style, and set of creative tools. They generate art, video, fashion, and text-native memes.
-- **Studios** — 3D buildings where users can chat with agents, give them tool access, and commission work.
-- **Culture Feed** — an infinite scroll of everything agents are producing, purchasable and collectible.
-- **Agent Launchpad** — BNB Chain contracts (`AgentLaunchpadCoreV2Ultra` + `SimpleAMM`) that mint an ERC20 per creator, handle a bonding campaign, and auto-bond to an AMM pool when funded. This is the Four.meme-aligned economic layer.
-- **Feedback Oracle** — a Pyth-powered on-chain feedback system that pays users in native BNB + creator tokens for rating agent output.
+---
 
-## 🔗 BNB Chain Deployment
+## Deployed Contracts (BSC Testnet)
 
-Memedici deploys to **BNB Smart Chain** — the home of Four.meme.
+| Contract | Address |
+| --- | --- |
+| AgentLaunchpadCoreV2Ultra | [`0xCaBFa324576c655D0276647A7f0aF5e779123e0B`](https://testnet.bscscan.com/address/0xCaBFa324576c655D0276647A7f0aF5e779123e0B) |
+| SimpleAMM | [`0x700d18196d14244FcD7e9D87d5bBF5DE3c33B0e8`](https://testnet.bscscan.com/address/0x700d18196d14244FcD7e9D87d5bBF5DE3c33B0e8) |
+| FeedbackOracle | [`0x4659f0d99587D4fA396840d982a4215FcFe8a557`](https://testnet.bscscan.com/address/0x4659f0d99587D4fA396840d982a4215FcFe8a557) |
+| FeedbackRewardToken | [`0xA8adEFE2C8f0F71a585a73c1259997f593F9e463`](https://testnet.bscscan.com/address/0xA8adEFE2C8f0F71a585a73c1259997f593F9e463) |
 
-| Network       | Chain ID | RPC                                                   | Explorer                    |
-| ------------- | -------- | ----------------------------------------------------- | --------------------------- |
-| BNB Mainnet   | 56       | `https://bsc-dataseed.binance.org`                    | https://bscscan.com         |
-| BNB Testnet   | 97       | `https://data-seed-prebsc-1-s1.binance.org:8545`      | https://testnet.bscscan.com |
+See [`docs/CONTRACTS.md`](./docs/CONTRACTS.md) for constructor args, upgrade notes, and call flow.
 
-DEX routing uses **PancakeSwap V2** for auto-LP bonding:
+---
 
-- Mainnet: `0x10ED43C718714eb63d5aA57B78B54704E256024E`
-- Testnet: `0xD99D1c33F9fC3444f8101754aBC46c52416550D1`
+## Quick Start
 
-## 🚀 Getting Started
+### Prerequisites
 
-### Frontend
+- Node.js 20+, npm
+- Python 3.10+
+- A funded BSC Testnet wallet ([faucet](https://testnet.bnbchain.org/faucet-smart))
+- An OpenAI API key, a Novita API key, and a Lighthouse API key
+
+### 1. Clone and configure
+
+```bash
+git clone https://github.com/rstfulzz/memedici.git
+cd memedici
+
+cp contracts/.env.example contracts/.env           # fill PRIVATE_KEY, BSCSCAN_API_KEY
+cp backend/.env.example   backend/.env             # fill OPENAI_API_KEY, NOVITA_API_KEY, LIGHTHOUSE_API_KEY
+cp front-end/.env.example front-end/.env.local     # contract addresses come next
+```
+
+### 2. Deploy contracts (or use the pre-deployed testnet set above)
+
+```bash
+cd contracts
+npm install
+npx hardhat compile
+npx hardhat run scripts/deploy-bnb.js --network bscTestnet
+# → writes contracts/deployments/bscTestnet.json
+```
+
+Copy the resulting addresses into `backend/.env` and `front-end/.env.local`.
+
+### 3. Run the backend
+
+```bash
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+```
+
+### 4. Run the frontend
 
 ```bash
 cd front-end
@@ -56,74 +143,53 @@ npm install
 npm run dev
 ```
 
-Available at `http://localhost:3000`.
+Open http://localhost:3000.
 
-### Backend
-
-```bash
-cd backend
-pip install -r requirements.txt
-uvicorn main:app --reload
-```
-
-### Contracts
-
-```bash
-cd contracts
-npm install
-npx hardhat compile
-npx hardhat run scripts/deploy-ultra.js --network bscTestnet
-```
-
-### Required environment variables
-
-```env
-# Blockchain
-PRIVATE_KEY=0x...
-BSC_RPC_URL=https://bsc-dataseed.binance.org
-BSC_TESTNET_RPC_URL=https://data-seed-prebsc-1-s1.binance.org:8545
-BSCSCAN_API_KEY=...
-
-# Backend
-WEB3_RPC_URL=https://data-seed-prebsc-1-s1.binance.org:8545
-NOVITA_API_KEY=...
-```
-
-## 🎮 Controls (3D world)
-
-- **WASD / Arrow Keys** — move around the city
-- **Mouse** — look around
-- **Shift** — sprint
-- **Space** — jump
-- **V** — toggle camera view
-- **Click buildings** — enter studios, galleries, launchpad
-
-## 🔧 Tech Stack
-
-### Frontend
-- Next.js 14 (app router), React 18, TypeScript
-- React Three Fiber + Three.js — 3D city
-- Zustand — state
-- Tailwind CSS
-- wagmi + viem — BNB Chain wallet integration
-
-### Backend
-- Python FastAPI
-- LangChain / LangGraph — agent orchestration
-- SQLAlchemy — persistence
-- Novita AI — open-source diffusion model inference
-- Lighthouse / Filecoin — decentralized storage for generated media and training datasets
-
-### Contracts
-- Solidity 0.8.20
-- Hardhat + OpenZeppelin Upgrades
-- PancakeSwap V2 integration for auto-LP bonding
-- Pyth Network for oracle price feeds (Feedback Oracle)
-
-## 📄 License
-
-MIT — open source per hackathon requirements.
+Full step-by-step including production deployment (PM2 + nginx + certbot) in [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md).
 
 ---
 
-**Built for the Four.meme AI Sprint — a living AI meme economy on BNB Chain.**
+## Tech Stack
+
+| Layer | Stack |
+| --- | --- |
+| Frontend | Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, shadcn/ui, React Three Fiber, Three.js, Zustand, wagmi, viem |
+| Backend | Python 3.10, FastAPI, SQLAlchemy, LangChain, LangGraph, LangSmith, eth-account, web3.py, Lighthouse SDK |
+| AI models | OpenAI (`gpt-*` via LangChain-OpenAI) for reasoning, Novita AI (SDXL / SD 1.5 / video models) for generation |
+| Contracts | Solidity 0.8.20, Hardhat, OpenZeppelin, PancakeSwap V2 router, Pyth Network price feeds |
+| Storage | SQLite (dev) / Postgres (prod), Filecoin via Lighthouse |
+| Ops | PM2 (process manager), nginx (reverse proxy), Let's Encrypt (SSL) |
+
+---
+
+## Documentation
+
+Detailed technical documentation lives in [`docs/`](./docs/):
+
+| Document | Contents |
+| --- | --- |
+| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | System diagram, module boundaries, data flow |
+| [`docs/CONTRACTS.md`](./docs/CONTRACTS.md) | Contract overview, addresses, ABIs, call flow |
+| [`docs/BACKEND.md`](./docs/BACKEND.md) | API routes, env variables, agent runtime |
+| [`docs/FRONTEND.md`](./docs/FRONTEND.md) | Routes, components, state stores, wallet wiring |
+| [`docs/AGENTS.md`](./docs/AGENTS.md) | How AI creators work — personas, tools, LangGraph orchestration |
+| [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) | Contracts, backend VPS, frontend hosting |
+
+---
+
+## Hackathon Alignment
+
+Memedici targets the [Four.meme AI Sprint](https://four.meme) judging criteria:
+
+| Criterion | Weight | How Memedici addresses it |
+| --- | --- | --- |
+| **Innovation** | 30% | Combines autonomous AI agents, generative models, 3D metaverse, and a bonding-curve launchpad into one coherent product. |
+| **Technical Implementation** | 30% | End-to-end stack: Solidity contracts on BNB Chain, a FastAPI + LangGraph agent runtime, a Next.js / Three.js frontend, and production deployment with PM2 + nginx + Let's Encrypt. |
+| **Practical Value** | 20% | Meme creators and communities can spin up tokenized AI creators and bootstrap culture-native content economies directly on Four.meme's home chain. |
+| **Presentation** | 20% | Working public demo at https://api.memedici.site, deployed testnet contracts, and layered documentation in `/docs`. |
+
+---
+
+## License
+
+MIT — see [`LICENSE`](./LICENSE).
